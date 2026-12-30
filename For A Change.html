@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For A Change</title>
+<meta name="claude:search" content="For A Change is a news website with national, regional, sports, movies, science and technology sections. Readers can switch sections, search stories and open them. It has a bold headline style with a colour for each section and uses sample stories.">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#101a3a;--mut:#55607c;--line:#d9ddea;--hi:#ffd400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1429;--ink:#eef0fa;--mut:#a7afc9;--line:#2b3458}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1429;--ink:#eef0fa;--mut:#a7afc9;--line:#2b3458}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Anek Latin',system-ui,sans-serif}
+.wrap{max-width:1060px;margin:auto;padding:0 18px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font-size:clamp(2rem,8vw,3.4rem);font-weight:800;line-height:1;margin:0;background:var(--hi);color:#101a3a;padding:8px 14px 4px}
+input{font:inherit;padding:9px 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);min-width:220px}
+nav{display:flex;overflow-x:auto;border-block:3px solid var(--ink)}
+nav a{padding:10px 16px;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:5px solid transparent}
+nav a[aria-current]{border-color:var(--c)}
+.story{all:unset;cursor:pointer;display:block;border-top:6px solid var(--c);padding:12px 0}
+.story:focus-visible,a:focus-visible{outline:3px solid var(--ink)}
+.story b{display:block;font-size:1.35rem;line-height:1.2;font-weight:800}
+.story small{color:var(--mut);font-size:.9rem}
+.story span{display:block;margin-top:6px}
+.story:hover b{text-decoration:underline}
+#lead{margin:24px 0}
+#lead b{font-size:clamp(2rem,6vw,3.8rem);line-height:1.05}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+dialog{max-width:600px;width:92%;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:22px}
+dialog button{font:inherit;font-weight:600;padding:8px 18px;background:var(--hi);color:#101a3a;border:0;cursor:pointer}
+footer{margin-top:36px;padding:20px 0;border-top:3px solid var(--ink)}
+footer a{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1 class="logo">For A Change</h1><input id="q" type="search" placeholder="Search stories" aria-label="Search stories"></header>
+<nav id="nav"></nav>
+<main><div id="lead"></div><div id="list"></div></main>
+<footer>Sample stories are shown until real news is added. <a href="https://www.instagram.com/for__a__change/" target="_blank" rel="noopener">Follow For A Change on Instagram</a></footer>
+</div>
+<dialog id="dlg"><h2 id="t"></h2><p id="b"></p><form method="dialog"><button>Close</button></form></dialog>
+<script>
+const colors={home:'#101a3a',national:'#e4572e',regional:'#0a8f6a',sports:'#1f6feb',movies:'#c2267a',science:'#7b4fd6',technology:'#0891b2'};
+/* Edit your news here: [section, headline, short summary, full story] */
+const news=[
+['national','Your top national story goes here','One or two lines that tell readers what happened and why it matters.'],
+['regional','Your top Telangana or local story','Add the place, what happened and who it affects.'],
+['sports','Match report headline','Score, star player and what comes next.'],
+['movies','New release or review headline','Film name, cast, release date and your short verdict.'],
+['science','Science discovery headline','Explain the finding in simple words.'],
+['technology','Gadget or app launch headline','What is new, the price and when people can get it.'],
+['national','Second national story','Add your summary here.'],
+['regional','Community event headline','Date, venue and highlights.'],
+['sports','Player or tournament update','Add your summary here.'],
+['movies','Trailer or box office update','Add your summary here.'],
+['science','Space or health story','Add your summary here.'],
+['technology','How-to or tech tip','Add your summary here.']];
+const $=id=>document.getElementById(id);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function card(n){
+  const e=document.createElement('button');e.className='story';e.style.setProperty('--c',colors[n[0]]);
+  [['b',n[1]],['small',cap(n[0])],['span',n[2]]].forEach(([tag,text])=>{const x=document.createElement(tag);x.textContent=text;e.append(x)});
+  e.onclick=()=>{$('t').textContent=n[1];$('b').textContent=n[3]||n[2];$('dlg').showModal()};
+  return e;
+}
+function show(){
+  const h=location.hash.slice(1),sec=colors[h]?h:'home',q=$('q').value.toLowerCase();
+  $('nav').replaceChildren(...Object.keys(colors).map(k=>{const a=document.createElement('a');a.href='#'+k;a.textContent=cap(k);a.style.setProperty('--c',k==='home'?'var(--ink)':colors[k]);if(k===sec)a.setAttribute('aria-current','page');return a}));
+  const items=news.filter(n=>(sec==='home'||n[0]===sec)&&(n[1]+n[2]).toLowerCase().includes(q));
+  $('lead').replaceChildren(...items.slice(0,1).map(card));
+  $('list').replaceChildren(...items.slice(1).map(card));
+  if(!items.length)$('lead').textContent='No stories match. Try another word or section.';
+}
+addEventListener('hashchange',show);$('q').oninput=show;show();
+</script>
+</body>
+</html>
